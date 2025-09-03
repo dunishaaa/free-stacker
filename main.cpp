@@ -5,18 +5,24 @@
 #include <opencv2/imgcodecs.hpp>
 #include <opencv2/imgproc.hpp>
 #include <opencv2/opencv.hpp>
+#include <thread>
 
-#include <iostream>
+#include "utils/Logger.hpp"
+#include "utils/Timer.hpp"
 
 cv::Mat& ScanImageAndReduceC(cv::Mat& I, const uchar* const table);
 cv::Mat& ScanImageTreshold(cv::Mat& I, const uchar* const table);
 cv::Mat& ScanImageTreshold(cv::Mat& I, int treshold);
 
 int main() {
+  Timer timer;
+  Logger logger;
+
   std::string image_path = "../img/AMGI0165.tif";
   cv::Mat img = imread(image_path, cv::IMREAD_COLOR);
   if (img.empty()) {
-    fmt::printf("Could not read the image {}\n", 12);
+    logger.log("Could not read image", LogMessage::ERROR);
+    // fmt::printf("Could not read the image {}\n", 12);
     return 1;
   }
   int divideWith = 40;
@@ -43,11 +49,9 @@ int main() {
 
   cv::Mat reduced;
 
-  t = (double)cv::getTickCount();
+  timer.start();
   cv::LUT(img, lookUpTable, reduced);
-  t = ((double)cv::getTickCount() - t) / cv::getTickFrequency();
-  fmt::printf("LUT Time elapsed int seconds: %.7f\n", t);
-  // std::cout << "LUT Time elapsed in seconds: " << t << '\n';
+  logger.logTimeElapsed("LUT", timer.end().getTime());
   cv::imshow("reduced", reduced);
 
   int treshold = 43;
@@ -62,7 +66,13 @@ int main() {
   cv::cvtColor(og_img, gr_img, cv::COLOR_BGR2GRAY);
   cv::Mat tresholded;
 
+  timer.start();
   cv::LUT(gr_img, lookUpTable, tresholded);
+  logger.logTimeElapsed("Treshold with LUT", timer.end().getTime());
+
+  timer.start();
+  std::this_thread::sleep_for(std::chrono::seconds(1));
+  logger.logTimeElapsed("Sleep", timer.end().getTime());
 
   cv::imshow("tresholded", tresholded);
 
