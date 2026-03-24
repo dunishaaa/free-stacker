@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.10)
-project(opencv_example)
+project(free-stacker)
 
 find_package(OpenCV REQUIRED)
 find_package(fmt REQUIRED)
